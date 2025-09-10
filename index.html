@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification App</title>
+    <!-- Use Tailwind CSS for a clean, modern look -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-2xl shadow-lg text-center max-w-sm mx-4">
+        <h1 class="text-3xl font-bold mb-4 text-gray-800">Browser Notifications</h1>
+        <p id="permission-status" class="mb-6 text-gray-600">
+            Click the button below to enable notifications.
+        </p>
+        <button id="notification-button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Enable Notifications
+        </button>
+    </div>
+
+    <script>
+        // Check for Notification API support
+        if (!('Notification' in window)) {
+            document.getElementById('permission-status').textContent = 'This browser does not support desktop notifications.';
+            document.getElementById('notification-button').disabled = true;
+        }
+
+        const notificationButton = document.getElementById('notification-button');
+        const statusText = document.getElementById('permission-status');
+
+        let hasNotified = false; // Flag to ensure we only send the exit notification once per session
+
+        // Function to update the permission status text on the page
+        function updatePermissionStatus() {
+            if (Notification.permission === 'granted') {
+                statusText.textContent = 'Notifications are enabled! You will be notified when you leave the page.';
+                notificationButton.disabled = true;
+            } else if (Notification.permission === 'denied') {
+                statusText.textContent = 'Notifications have been blocked. Please enable them in your browser settings.';
+                notificationButton.disabled = true;
+            } else {
+                statusText.textContent = 'Click the button below to enable notifications.';
+            }
+        }
+
+        // Event listener for the button click
+        notificationButton.addEventListener('click', () => {
+            Notification.requestPermission().then(permission => {
+                updatePermissionStatus();
+                if (permission === 'granted') {
+                    console.log('Notification permission granted.');
+                } else if (permission === 'denied') {
+                    console.log('Notification permission denied.');
+                }
+            });
+        });
+
+        // Event listener to send a notification when the user leaves the page
+        // The 'visibilitychange' event is used to detect when the user switches tabs or minimizes the window.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && Notification.permission === 'granted' && !hasNotified) {
+                const notification = new Notification('Thanks for visiting!', {
+                    body: 'We hope to see you again soon.',
+                    icon: 'https://placehold.co/64x64/2563eb/ffffff?text=👋'
+                });
+                hasNotified = true; // Set the flag so it only notifies once
+            }
+        });
+
+        // Initial update of the status on page load
+        updatePermissionStatus();
+    </script>
+</body>
+</html>
+
